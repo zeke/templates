@@ -89,15 +89,29 @@ This template demonstrates...
 
 **Fix**: Convert `wrangler.toml` to `wrangler.json` or `wrangler.jsonc`.
 
-### 6. Missing package-lock.json
+### 6. Missing or Outdated package-lock.json
 
-**Symptom**: Slower deployments, potential dependency issues.
+**Symptom**: Slower deployments, potential dependency issues, or CI failures.
+
+Each template must have a `package-lock.json` file alongside `package.json`. This lockfile is used by `npm` during deployment (not pnpm) to ensure deterministic installs.
 
 **Fix**: Run from repo root:
 
 ```bash
 pnpm run fix:lockfiles
 ```
+
+**When to regenerate lockfiles**:
+
+- After adding, removing, or updating dependencies in any template's `package.json`
+- After running `pnpm install` in the repo root (which may update nested dependencies)
+- Before submitting a PR that touches template dependencies
+
+**How it works**:
+
+The `fix:lockfiles` script runs `npm install --package-lock-only` in each template directory to generate/update the lockfile without actually installing `node_modules`. This keeps the lockfiles in sync with each template's `package.json`.
+
+**Important**: The repo uses pnpm workspaces for development, but each template ships with an npm lockfile for standalone deployment. Don't confuse these two systems.
 
 ---
 
